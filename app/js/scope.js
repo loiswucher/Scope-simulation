@@ -353,6 +353,11 @@
       room, role: 'scope', local: LOCAL, onMessage,
       onStatus: (s, detail) => {
         linkStatus = s;
+        if (s === 'taken') {
+          // Ce code est déjà utilisé par une autre tablette sur le service de mise en relation : on en prend un autre.
+          setTimeout(() => { room = SC.genRoom(); SC.store.set('room', room); lastPilotMsg = 0; synced = false; setRoomUI(); connect(); UI.toast('Code déjà pris, nouveau code : ' + room); }, 0);
+          return;
+        }
         if (s === 'open') link.send({ t: 'hello' });
         $('#start-mode').textContent = LOCAL ? 'Mode essai : ouvrez la page Pilote dans un autre onglet de ce même navigateur.' : (s === 'error' ? 'Liaison indisponible : ' + detail : '');
       },

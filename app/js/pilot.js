@@ -90,7 +90,7 @@
     let cls = 'dot', t = '';
     const scopeOn = lastScope && Date.now() - lastScope < SCOPE_TIMEOUT;
     if (linkStatus === 'open') { cls += scopeOn ? ' ok' : ' wait'; t = scopeOn ? 'Tablette connectée' : 'En attente de la tablette'; }
-    else if (linkStatus === 'connecting') { cls += ' wait'; t = 'Connexion…'; }
+    else if (linkStatus === 'connecting') { cls += ' wait'; t = linkDetail ? linkDetail.split(/[:(]/)[0].trim() : 'Connexion…'; }
     else { cls += ' err'; t = linkStatus === 'error' ? 'Liaison indisponible' : 'Liaison perdue'; }
     dot.className = cls;
     txt.textContent = t + ' · ' + room;

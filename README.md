@@ -12,18 +12,21 @@ Un moniteur de signes vitaux **pour la formation et la simulation** : une tablet
 - **Profils patient** adulte, enfant et nourrisson, avec valeurs normales et seuils adaptés.
 - **8 scénarios fournis** (détresse respiratoire, choc hémorragique, hypoglycémie, malaise vagal, sepsis, arrêt cardiaque en FV, bradycardie du nourrisson, retour à la normale) et un **éditeur de scénarios** avec import/export JSON.
 - **5 habillages** inspirés des familles de moniteurs usuels (sans marque ni logo) : hospitalier, réanimation, transport, défibrillateur, mode clair.
-- **Appairage par un code à 4 chiffres** affiché sur la tablette ; les deux appareils n'ont pas besoin d'être sur le même Wi‑Fi.
+- **Appairage par un code à 4 chiffres** affiché sur la tablette ; les deux appareils n'ont pas besoin d'être sur le même Wi‑Fi. Fonctionne avec **GitHub Pages seul** (liaison directe) ou avec Azure.
 - Application web installable (PWA), sans compte et sans publicité.
 
 ## Fonctionnement
 
-```
-Téléphone (pilote) ──► Azure Web PubSub ◄── Tablette (scope)
-        └── /api/negotiate (Azure Functions) délivre un accès limité à la salle « NNNN »
-```
+L'application est un site statique (`app/`), sans étape de compilation. La tablette et le téléphone communiquent de deux façons possibles, choisies automatiquement :
 
-- `app/` : le site statique (HTML, CSS, JavaScript sans étape de compilation).
-- `api/` : une seule fonction Azure (`negotiate`) qui remet à chaque appareil un jeton limité à sa salle.
+| Mode | Quand | Ce qu'il faut |
+|---|---|---|
+| **Liaison directe** (WebRTC, PeerJS) | Hébergement sans API : **GitHub Pages**, par exemple | Rien d'autre que ce dépôt |
+| **Azure Web PubSub** | Site déployé avec le dossier `api/` (Azure Static Web Apps) | Un compte Azure |
+
+- `app/` : le site (HTML, CSS, JavaScript). `app/js/config.js` règle le mode de liaison.
+- `app/vendor/` : la bibliothèque PeerJS (licence MIT), incluse pour ne dépendre d'aucun CDN.
+- `api/` : (facultatif) une fonction Azure `negotiate` qui remet à chaque appareil un jeton limité à sa salle.
 - `tests/` : tests unitaires (Node.js).
 
 Le pilote est la source de vérité. La tablette génère elle-même les courbes.
@@ -35,9 +38,24 @@ Servez le dossier `app/` avec n'importe quel serveur de fichiers statiques, puis
 - `scope.html?local=1` (la tablette)
 - `pilot.html?local=1` (le pilote)
 
-Le mode essai relie les deux onglets sans Azure.
+Le mode essai relie les deux onglets sans aucun service externe.
 
-## Déploiement (Azure, niveau gratuit)
+## Utiliser avec GitHub seul (GitHub Pages)
+
+1. Dans votre dépôt : **Settings > Pages > Build and deployment > Source : GitHub Actions**.
+2. Le fichier `.github/workflows/pages.yml` publie alors le dossier `app/` à chaque modification (onglet *Actions* pour suivre, 1 à 2 minutes).
+3. Le site est disponible à l'adresse `https://<votre-compte>.github.io/<nom-du-depot>/`.
+4. Ouvrez `scope.html` sur la tablette (un code à 4 chiffres s'affiche), puis `pilot.html` sur le téléphone et saisissez le code. Les deux appareils n'ont pas besoin d'être sur le même Wi‑Fi.
+
+**À savoir sur la liaison directe.**
+- Les ordres circulent directement d'un appareil à l'autre. Un service public gratuit de PeerJS (`0.peerjs.com`) sert uniquement à les mettre en relation : il voit les adresses IP et un identifiant de la forme `scopesim-v1-NNNN`, jamais le contenu des échanges.
+- Sur certains réseaux très verrouillés (Wi‑Fi d'établissement, certains opérateurs mobiles), la liaison directe peut échouer. Sur le même Wi‑Fi, ou avec le partage de connexion du téléphone, elle fonctionne très bien.
+- Si le code choisi par une tablette est déjà utilisé par une autre tablette sur le service public, elle en prend automatiquement un nouveau.
+- Pour ne pas dépendre du service public, vous pouvez héberger votre propre serveur [PeerJS](https://github.com/peers/peerjs-server) et l'indiquer dans `app/js/config.js` (clé `peer`).
+
+## Déploiement avec Azure (option)
+
+Utile pour les réseaux qui bloquent la liaison directe, ou pour une organisation qui souhaite tout garder dans son abonnement.
 
 1. **Fork ou copie** de ce dépôt dans votre compte GitHub.
 2. Dans le [portail Azure](https://portal.azure.com), créez un **Web PubSub Service** (niveau *Free*), puis copiez sa **Connection string** (menu *Keys*).
@@ -45,11 +63,13 @@ Le mode essai relie les deux onglets sans Azure.
 4. Dans la Static Web App, menu *Environment variables*, ajoutez `WEBPUBSUB_CONNECTION_STRING` avec la chaîne copiée.
 5. Ouvrez `https://<votre-site>.azurestaticapps.net/scope.html` sur la tablette, puis `.../pilot.html` sur le téléphone.
 
+Dès que le site fournit `/api/negotiate`, l'application utilise Azure automatiquement. Pour forcer un mode, modifiez `transport` dans `app/js/config.js` (`'p2p'` ou `'azure'`).
+
 Limites du niveau gratuit de Web PubSub : 20 connexions simultanées (soit environ 10 salles à la fois) et 20 000 messages sortants par jour.
 
 ## Sécurité
 
-Le code à 4 chiffres est le seul secret : il convient à un usage de formation, pas à un usage sensible. Toute personne connaissant l'adresse du site et devinant un code peut piloter la salle correspondante. Pour restreindre l'accès, protégez le site avec l'authentification de Static Web Apps.
+Le code à 4 chiffres est le seul secret : il convient à un usage de formation, pas à un usage sensible. Toute personne connaissant l'adresse du site et devinant un code peut piloter la tablette correspondante tant qu'elle est allumée. Avec Azure, vous pouvez en plus restreindre l'accès au site par l'authentification de Static Web Apps.
 
 ## Développement
 
