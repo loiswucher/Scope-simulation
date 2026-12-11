@@ -1,0 +1,11 @@
+{
+  "name": "scope-api",
+  "version": "1.0.0",
+  "private": true,
+  "main": "src/functions/*.js",
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@azure/functions": "^4.16.5",
+    "@azure/web-pubsub": "^1.2.0"
+  }
+}

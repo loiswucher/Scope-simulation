@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pilote du scope</title>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="manifest" href="manifest-pilot.json">
+  <link rel="icon" href="assets/icon-192.png">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/pilot.css">
+</head>
+<body class="pilot">
+  <header class="top">
+    <span class="app-name">Scope · Pilote</span>
+    <div class="conn"><span class="dot" id="dot"></span><span id="conn-txt"></span></div>
+  </header>
+  <div id="trial" class="trial-flag" hidden>MODE ESSAI · même navigateur, sans Azure</div>
+  <div id="root"></div>
+  <div id="player" class="player" hidden></div>
+  <nav class="nav" id="nav" hidden>
+    <button type="button" id="nav-scn"><span class="ic">▶</span>Scénarios</button>
+    <button type="button" id="nav-disp"><span class="ic">▦</span>Affichage</button>
+    <button type="button" id="nav-alm"><span class="ic">🔔</span>Alarmes</button>
+    <button type="button" id="nav-menu"><span class="ic">☰</span>Menu</button>
+  </nav>
+
+  <script src="js/common.js"></script>
+  <script src="js/scenarios.js"></script>
+  <script src="js/link.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/pilot.js"></script>
+</body>
+</html>

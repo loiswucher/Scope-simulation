@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Scope</title>
+  <meta name="theme-color" content="#000000">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest-scope.json">
+  <link rel="icon" href="assets/icon-192.png">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/scope.css">
+</head>
+<body class="scope" data-skin="hopital" data-layout="side">
+  <div id="app">
+    <header id="top">
+      <div id="patient"><div class="pn"></div><div class="pb"></div></div>
+      <div id="alarm" role="alert"></div>
+      <div id="clock"><div class="time"></div><div class="date"></div></div>
+      <span id="link-dot" title="Liaison avec le donneur d’ordre"></span>
+      <button id="gear" type="button" aria-label="Réglages du scope">⚙</button>
+    </header>
+    <main id="main">
+      <section id="traces">
+        <div class="trace" data-k="ecg"><span class="tl">II</span><canvas></canvas></div>
+        <div class="trace" data-k="pleth"><span class="tl">Pleth</span><canvas></canvas></div>
+        <div class="trace" data-k="resp"><span class="tl">Resp</span><canvas></canvas></div>
+      </section>
+      <section id="nums">
+        <div class="tile" data-k="hr">
+          <div class="th"><span class="tn">FC</span><span class="tu">bpm</span><span class="heart">♥</span><span class="tlim"><b class="hi"></b><b class="lo"></b></span></div>
+          <div class="tv">---</div>
+        </div>
+        <div class="tile" data-k="spo2">
+          <div class="th"><span class="tn">SpO₂</span><span class="tu">%</span><span class="tlim"><b class="hi"></b><b class="lo"></b></span></div>
+          <div class="tv">---</div>
+        </div>
+        <div class="tile" data-k="pa">
+          <div class="th"><span class="tn">PA</span><span class="tu">mmHg</span><span class="tm"></span><span class="tlim"><b class="hi"></b><b class="lo"></b></span></div>
+          <div class="tv"><span class="s">---</span><span class="sl">/</span><span class="d">---</span></div>
+        </div>
+        <div class="tile" data-k="rr">
+          <div class="th"><span class="tn">FR</span><span class="tu">/min</span><span class="tlim"><b class="hi"></b><b class="lo"></b></span></div>
+          <div class="tv">---</div>
+        </div>
+        <div class="tile" data-k="temp">
+          <div class="th"><span class="tn">T°</span><span class="tu">°C</span><span class="tlim"><b class="hi"></b><b class="lo"></b></span></div>
+          <div class="tv">---</div>
+        </div>
+        <div class="tile" data-k="glu">
+          <div class="th"><span class="tn">Glycémie</span><span class="tu">g/L</span><span class="tlim"><b class="hi"></b><b class="lo"></b></span></div>
+          <div class="tv">---</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="start" role="button" tabindex="0">
+    <div class="box">
+      <h1>Scope de simulation</h1>
+      <p>Sur le téléphone du donneur d’ordre, ouvrez la page « Pilote » et saisissez ce code :</p>
+      <div class="code" id="start-code">0000</div>
+      <p id="start-mode"></p>
+      <span class="go">Toucher l’écran pour démarrer</span>
+      <p style="font-size:2vh;margin-top:3vh">Active le son, le plein écran et empêche la mise en veille.</p>
+    </div>
+  </div>
+  <div id="wait"><div class="t">En attente du donneur d’ordre · code de la salle</div><div class="c" id="wait-code">0000</div></div>
+
+  <script src="js/common.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/link.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/scope.js"></script>
+  <div id="rotate" aria-hidden="true"><div>⟳<br>Tournez la tablette<br><small>Le scope s’affiche en mode paysage</small></div></div>
+</body>
+</html>
